@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "task-server": {
+      "type": "streamable-http",
+      "url": "https://localhost:9443/mcp",
+      "disabled": false,
+      "alwaysAllow": [
+        "createTask",
+        "listTasks",
+        "getMyTasks",
+        "printUser"
+      ]
+    }
+  }
+}
