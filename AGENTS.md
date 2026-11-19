@@ -12,18 +12,17 @@ Jakarta EE 10 / Open Liberty MCP demo. Compiled with **Java 25** (`maven.compile
 
 ## Commands (in order)
 
-```bash
-jbang Setup.java            # Full first-time setup (certs, Keycloak, Liberty)
-./mvnw liberty:dev          # Start Liberty in dev mode (hot reload)
-jbang VerifyMcp.java        # Run full end-to-end OAuth & MCP tool verification
+Certificates, `.env`, Keycloak configuration and `server.env` are created by hand (see the blog post "Securing an Open Liberty MCP server with OAuth and Keycloak"). There are no setup scripts.
 
-# Once finished and you want to run Setup.java again
-podman compose down         # Start Keycloak container (also accepts docker compose)
+```bash
+podman compose up -d        # Start Keycloak (also accepts docker compose)
+./mvnw liberty:dev          # Start Liberty in dev mode (hot reload)
+
+# Once finished
+podman compose down         # Remove the Keycloak container
 ```
 
 ## Architecture
-
-OS-specific setup logic (trust store, `NODE_EXTRA_CA_CERTS`, command launching) lives in `Platform.java` (`MacOs`, `Windows`, `Linux`). `Setup.java` must stay free of OS checks.
 
 MCP tools are plain CDI `@ApplicationScoped` beans. Any method annotated with `@Tool` (from `org.mcpjava.server.tools`) is automatically exposed as an MCP tool — no registration, no routing code needed.
 
@@ -40,4 +39,4 @@ Task data is **in-memory only** — all tasks are lost on server restart. Only `
 
 ## Secrets
 
-`src/main/liberty/config/server.env` holds `OAUTH_CLIENT_SECRET` and `keystore_password`. This file is **not** gitignored — do not commit real secrets.
+`src/main/liberty/config/server.env` holds `OAUTH_CLIENT_SECRET` and `keystore_password`. This file is gitignored, as are `.env`, `*.p12` and `*.crt` — do not commit real secrets.
