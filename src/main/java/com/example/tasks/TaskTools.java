@@ -37,14 +37,11 @@ public class TaskTools {
     @Tool(description = "List your tasks (admins see all tasks)")
     public String listTasks() {
         String currentUserId = httpRequest.getUserPrincipal().getName();
-        String currentDisplayName = getDisplayName();
         boolean isAdmin = httpRequest.isUserInRole("taskadmin");
 
         String result = "Tasks:";
         for (Task task : taskService.list()) {
-            boolean isOwner = (task.getTaskOwnerId() != null && task.getTaskOwnerId().equals(currentUserId))
-                    || (task.getDisplayName() != null && task.getDisplayName().equals(currentDisplayName))
-                    || (task.getTaskOwnerId() != null && task.getTaskOwnerId().equals(currentDisplayName));
+            boolean isOwner = task.getTaskOwnerId() != null && task.getTaskOwnerId().equals(currentUserId);
             if (isAdmin || isOwner) {
                 result += "\n" + task.getDisplayId() + ". " + task.getTitle() + " [" + task.getStatus() + "] (owner: " + task.getDisplayName() + ", userId: " + task.getTaskOwnerId() + ")";
             }
@@ -63,11 +60,8 @@ public class TaskTools {
         }
 
         String currentUserId = httpRequest.getUserPrincipal().getName();
-        String currentDisplayName = getDisplayName();
         boolean isAdmin = httpRequest.isUserInRole("taskadmin");
-        boolean isOwner = (task.getTaskOwnerId() != null && task.getTaskOwnerId().equals(currentUserId))
-                || (task.getDisplayName() != null && task.getDisplayName().equals(currentDisplayName))
-                || (task.getTaskOwnerId() != null && task.getTaskOwnerId().equals(currentDisplayName));
+        boolean isOwner = task.getTaskOwnerId() != null && task.getTaskOwnerId().equals(currentUserId);
 
         if (!isAdmin && !isOwner) {
             throw new ToolCallException("Not authorized. Only the task owner or a taskadmin may update it.");
